@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آب و هوای شیندند</title>
+<style>
+body {
+  margin: 0;
+  font-family: Tahoma, sans-serif;
+  background: linear-gradient(160deg,#0879c9,#102b60);
+  color: white;
+  text-align: center;
+  min-height: 100vh;
+}
+.container { padding: 30px 15px; }
+h1 { font-size: 27px; }
+.card {
+  background: #ffffff22;
+  border-radius: 22px;
+  padding: 25px;
+  margin: 20px auto;
+  max-width: 380px;
+}
+.temp { font-size: 65px; font-weight: bold; }
+.icon { font-size: 75px; }
+.info {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 25px;
+}
+.item { padding: 10px; }
+button {
+  background: #ffcf40;
+  border: none;
+  padding: 14px 25px;
+  border-radius: 30px;
+  font-size: 17px;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🌤 آب و هوای شیندند</h1>
+<p>پایش آنلاین وضعیت هوا</p>
+
+<div class="card">
+<div class="icon" id="icon">🌤️</div>
+<div class="temp" id="temp">--°</div>
+<h2 id="condition">در حال دریافت اطلاعات...</h2>
+<p>شیندند، هرات، افغانستان</p>
+<div class="info">
+<div class="item">💧 رطوبت<br><b id="humidity">--%</b></div>
+<div class="item">💨 باد<br><b id="wind">-- km/h</b></div>
+</div>
+</div>
+
+<button onclick="getWeather()">به‌روزرسانی هوا</button>
+<p id="status"></p>
+</div>
+
+<script>
+async function getWeather() {
+ const status = document.getElementById("status");
+ status.textContent = "در حال اتصال به اینترنت...";
+ try {
+  const url = "https://api.open-meteo.com/v1/forecast?latitude=33.3029&longitude=62.1474&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&timezone=auto";
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("خطای اینترنت");
+  const data = await response.json();
+  const w = data.current;
+  document.getElementById("temp").textContent =
+    Math.round(w.temperature_2m) + "°";
+  document.getElementById("humidity").textContent =
+    w.relative_humidity_2m + "%";
+  document.getElementById("wind").textContent =
+    w.wind_speed_10m + " km/h";
+  const descriptions = {
+    0:"آسمان صاف",1:"عمدتاً صاف",2:"کمی ابری",3:"ابری",
+    45:"مه آلود",48:"مه یخ زده",
+    51:"نم نم باران",53:"باران سبک",55:"باران",
+    61:"باران سبک",63:"باران متوسط",65:"باران شدید",
+    71:"برف سبک",73:"برف",75:"برف شدید",
+    80:"رگبار",81:"رگبار متوسط",82:"رگبار شدید",
+    95:"طوفان رعد و برق"
+  };
+  document.getElementById("condition").textContent =
+    descriptions[w.weather_code] || "وضعیت هوا";
+  document.getElementById("icon").textContent =
+    w.weather_code === 0 ? "☀️" :
+    w.weather_code >= 61 ? "🌧️" :
+    w.weather_code >= 71 ? "❄️" : "🌤️";
+  status.textContent = "آخرین اطلاعات دریافت شد";
+ } catch(e) {
+  status.textContent = "اتصال برقرار نشد؛ دوباره تلاش کنید.";
+ }
+}
+getWeather();
+</script>
+</body>
+</html>
